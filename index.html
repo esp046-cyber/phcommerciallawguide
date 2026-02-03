@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PH Commercial Law 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+:root{
+  --navy:#0a1628;--navy2:#12243f;--gold:#d4a843;--gold-light:#e8c87a;
+  --red:#c41e3a;--red-light:#e63956;--cream:#f5f0e8;
+  --text:#1a1a2e;--text-muted:#6b7280;--white:#fff;
+  --green:#16a34a;--green-bg:rgba(22,163,74,0.1);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;width:100%;font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--text);overflow-x:hidden;}
+.app{min-height:100vh;display:flex;flex-direction:column;}
+
+/* ── PAGES ── */
+.page{display:none;flex-direction:column;flex:1;min-height:0;}
+.page.active{display:flex;}
+
+/* ── HEADER ── */
+.header{margin:1% 1% 0;padding:18px 14px 14px;background:var(--navy2);border-radius:18px 18px 0 0;position:relative;overflow:hidden;flex-shrink:0;}
+.header::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--gold),var(--red));}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.flag-badge{width:36px;height:36px;background:var(--navy);border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:18px;}
+.header-date{font-size:10px;color:var(--gold-light);letter-spacing:1.5px;text-transform:uppercase;font-weight:500;}
+.header h1{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:700;color:var(--white);line-height:1.3;}
+.header h1 span{color:var(--gold);}
+.header-sub{font-size:9.5px;color:rgba(255,255,255,.45);margin-top:4px;letter-spacing:.5px;}
+
+/* ── SEARCH ── */
+.search-wrap{margin:0 1%;background:var(--navy2);padding:0 14px 14px;flex-shrink:0;}
+.search-box{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(212,168,67,.25);border-radius:10px;padding:10px 14px 10px 36px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:12px;outline:none;transition:border-color .2s;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23d4a843' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px center;}
+.search-box::placeholder{color:rgba(255,255,255,.3);}
+.search-box:focus{border-color:var(--gold);}
+
+/* ── PILLS ── */
+.pills-wrap{margin:0 1%;background:var(--navy2);padding:10px 14px 16px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;}
+.pills-wrap::-webkit-scrollbar{display:none;}
+.pill{flex-shrink:0;background:rgba(212,168,67,.12);border:1px solid rgba(212,168,67,.22);color:var(--gold-light);font-size:10px;font-weight:500;padding:5px 11px;border-radius:20px;cursor:pointer;letter-spacing:.3px;transition:background .2s,border-color .2s;white-space:nowrap;}
+.pill:active,.pill.active{background:var(--gold);border-color:var(--gold);color:var(--navy);}
+
+/* ── MAIN SCROLL ── */
+.main{flex:1;margin:0 1%;background:var(--cream);border-radius:0 0 18px 18px;overflow-y:auto;padding:14px;padding-bottom:84px;}
+
+/* ── SECTION LABEL ── */
+.section-label{font-size:9px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--red);margin-bottom:8px;margin-top:4px;display:flex;align-items:center;gap:8px;}
+.section-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--red-light),transparent);}
+.section-label:first-child{margin-top:0;}
+
+/* ── CARD ── */
+.card{background:var(--white);border-radius:13px;margin-bottom:10px;overflow:hidden;box-shadow:0 2px 12px rgba(10,22,40,.07);border:1px solid rgba(10,22,40,.06);transition:box-shadow .2s;}
+.card:active{box-shadow:0 1px 4px rgba(10,22,40,.12);}
+.card-head{display:flex;align-items:flex-start;gap:10px;padding:12px;cursor:pointer;}
+.card-icon{width:34px;height:34px;flex-shrink:0;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.card-meta{flex:1;min-width:0;}
+.card-tag{font-size:8.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--red);margin-bottom:2px;}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:14.5px;font-weight:700;color:var(--navy);line-height:1.25;}
+.card-chevron{width:18px;height:18px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);transition:transform .25s;flex-shrink:0;margin-top:2px;}
+.card.open .card-chevron{transform:rotate(180deg);}
+.card-body{max-height:0;overflow:hidden;transition:max-height .35s cubic-bezier(.4,0,.2,1);}
+.card.open .card-body{max-height:600px;}
+.card-inner{padding:0 12px 14px;font-size:11.5px;color:#3d4f6b;line-height:1.6;}
+.card-inner p{margin-bottom:7px;}
+.card-inner p:last-child{margin-bottom:0;}
+.card-inner .highlight{background:linear-gradient(135deg,rgba(212,168,67,.1),rgba(196,30,58,.06));border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:8px 10px;margin:8px 0;font-size:11px;}
+.card-inner .key-point{display:flex;gap:7px;align-items:flex-start;margin:5px 0;}
+.key-dot{width:6px;height:6px;background:var(--gold);border-radius:50%;margin-top:5px;flex-shrink:0;}
+
+/* ── BANNER ── */
+.banner{background:linear-gradient(135deg,var(--navy2) 0%,#1a3458 100%);border-radius:13px;padding:14px;margin-bottom:14px;position:relative;overflow:hidden;}
+.banner::after{content:'⚖';position:absolute;right:-4px;bottom:-8px;font-size:58px;opacity:.06;color:var(--white);}
+.banner-label{font-size:8px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:5px;}
+.banner h2{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:var(--white);line-height:1.3;max-width:80%;}
+.banner p{font-size:10.5px;color:rgba(255,255,255,.5);margin-top:5px;line-height:1.45;}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;}
+.stat{background:var(--white);border-radius:11px;padding:10px 8px;text-align:center;box-shadow:0 2px 8px rgba(10,22,40,.06);border:1px solid rgba(10,22,40,.05);}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:var(--navy);}
+.stat-lbl{font-size:8px;color:var(--text-muted);letter-spacing:.4px;margin-top:2px;text-transform:uppercase;font-weight:500;}
+
+/* ── ICON BG ── */
+.ic-blue{background:rgba(59,130,246,.1)}.ic-gold{background:rgba(212,168,67,.12)}.ic-red{background:rgba(196,30,58,.1)}.ic-green{background:rgba(34,197,94,.1)}.ic-purple{background:rgba(139,92,246,.1)}.ic-teal{background:rgba(20,184,166,.1)}
+
+/* ════════════════════════ TUTORIALS PAGE ════════════════════════ */
+.tut-prog-wrap{margin:0 1%;background:var(--navy2);padding:10px 14px 14px;flex-shrink:0;}
+.tut-prog-label{font-size:9px;color:rgba(255,255,255,.5);letter-spacing:.8px;margin-bottom:6px;display:flex;justify-content:space-between;}
+.tut-prog-label span{color:var(--gold-light);font-weight:600;}
+.tut-prog-track{width:100%;height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;}
+.tut-prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--red-light));border-radius:3px;transition:width .4s ease;width:0%;}
+
+/* Tut card */
+.tut-card{background:var(--white);border-radius:13px;margin-bottom:10px;overflow:hidden;box-shadow:0 2px 12px rgba(10,22,40,.07);border:1px solid rgba(10,22,40,.06);cursor:pointer;position:relative;transition:box-shadow .2s;}
+.tut-card:active{box-shadow:0 1px 4px rgba(10,22,40,.12);}
+.tut-card.completed{border-color:rgba(22,163,74,.3);}
+.tut-card.completed::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--green);}
+.tut-row{display:flex;align-items:flex-start;gap:11px;padding:12px;}
+.tut-badge{width:40px;height:40px;flex-shrink:0;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;position:relative;}
+.tut-badge .chk{display:none;position:absolute;inset:0;background:var(--green);border-radius:11px;align-items:center;justify-content:center;font-size:19px;color:#fff;}
+.tut-card.completed .chk{display:flex;}
+.tut-info{flex:1;min-width:0;}
+.tut-cat{font-size:8px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--red);margin-bottom:2px;}
+.tut-title{font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:700;color:var(--navy);line-height:1.25;}
+.tut-meta{font-size:10px;color:var(--text-muted);margin-top:3px;display:flex;gap:10px;}
+.tut-meta .progress-frag{color:var(--gold);font-weight:600;}
+.tut-arrow{color:var(--text-muted);font-size:15px;margin-top:6px;flex-shrink:0;}
+
+/* mini step bar inside tut card */
+.tut-mini-bar{margin:0 12px 10px;height:3px;background:#eee;border-radius:2px;overflow:hidden;}
+.tut-mini-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--green));border-radius:2px;transition:width .3s;}
+
+/* ════════════════════════ TUTORIAL DETAIL ════════════════════════ */
+.detail-view{display:none;flex-direction:column;flex:1;min-height:0;}
+.detail-view.active{display:flex;}
+
+.detail-back{margin:1% 1% 0;background:var(--navy2);padding:11px 14px;border-radius:18px 18px 0 0;display:flex;align-items:center;gap:9px;cursor:pointer;flex-shrink:0;}
+.detail-back:active{background:#0f1e35;}
+.detail-back .arr{color:var(--gold);font-size:17px;}
+.detail-back .lbl{color:rgba(255,255,255,.55);font-size:11px;font-weight:500;}
+
+.detail-hero{margin:0 1%;background:var(--navy2);padding:0 14px 15px;flex-shrink:0;}
+.detail-hero-icon{font-size:26px;margin-bottom:5px;display:block;}
+.detail-hero h2{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;color:var(--white);line-height:1.25;}
+.detail-hero p{font-size:10px;color:rgba(255,255,255,.42);margin-top:4px;line-height:1.4;}
+.detail-hero-meta{display:flex;gap:14px;margin-top:7px;}
+.detail-hero-meta span{font-size:9px;color:var(--gold-light);font-weight:500;}
+
+/* step dots */
+.detail-dots-wrap{margin:0 1%;background:var(--navy2);padding:0 14px 14px;flex-shrink:0;}
+.step-dots{display:flex;gap:5px;}
+.step-dot{flex:1;height:3px;background:rgba(255,255,255,.12);border-radius:2px;transition:background .3s;}
+.step-dot.done{background:var(--gold);}
+
+/* step cards */
+.detail-scroll{flex:1;margin:0 1%;background:var(--cream);border-radius:0 0 18px 18px;overflow-y:auto;padding:14px;padding-bottom:90px;}
+.step-card{background:var(--white);border-radius:13px;margin-bottom:10px;box-shadow:0 2px 12px rgba(10,22,40,.07);border:1px solid rgba(10,22,40,.06);overflow:hidden;transition:border-color .25s;}
+.step-card.done-step{border-color:rgba(22,163,74,.35);}
+.step-hd{display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer;}
+.step-num{width:28px;height:28px;flex-shrink:0;border-radius:50%;background:var(--navy2);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;transition:background .25s;}
+.step-card.done-step .step-num{background:var(--green);}
+.step-card.active-step .step-num{background:var(--gold);color:var(--navy);}
+.step-txt{flex:1;min-width:0;}
+.step-txt strong{font-size:12px;color:var(--navy);display:block;}
+.step-txt em{font-size:10px;color:var(--text-muted);font-style:normal;}
+.step-chev{color:var(--text-muted);font-size:12px;transition:transform .25s;flex-shrink:0;}
+.step-card.open .step-chev{transform:rotate(180deg);}
+
+.step-body{max-height:0;overflow:hidden;transition:max-height .38s cubic-bezier(.4,0,.2,1);}
+.step-card.open .step-body{max-height:520px;}
+.step-content{padding:0 12px 8px 50px;font-size:11px;color:#3d4f6b;line-height:1.65;}
+.step-content p{margin-bottom:6px;}
+.step-content .tip{background:linear-gradient(135deg,rgba(22,163,74,.08),rgba(212,168,67,.08));border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:7px 9px;margin:7px 0;font-size:10.5px;color:#2d5016;}
+.step-content .warn{background:rgba(196,30,58,.07);border-left:3px solid var(--red);border-radius:0 8px 8px 0;padding:7px 9px;margin:7px 0;font-size:10.5px;color:#7a1a2e;}
+
+.step-btn{margin:6px 12px 10px 50px;width:calc(100% - 62px);padding:8px;border-radius:8px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;background:var(--navy2);color:#fff;transition:background .2s,opacity .15s;}
+.step-btn:active{opacity:.8;}
+.step-card.done-step .step-btn{background:var(--green);}
+
+/* complete banner */
+.complete-wrap{text-align:center;padding:12px 0 6px;}
+.complete-btn{display:inline-block;padding:10px 26px;border-radius:24px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--gold),var(--red-light));color:#fff;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;box-shadow:0 3px 14px rgba(196,30,58,.3);transition:opacity .2s,transform .15s;}
+.complete-btn:active{transform:scale(.96);}
+.complete-btn.hide{display:none;}
+.complete-btn.done-state{background:var(--green);box-shadow:0 3px 10px rgba(22,163,74,.3);pointer-events:none;}
+
+/* ── SAVED ── */
+.empty-state{text-align:center;padding:60px 24px;}
+.empty-state .ei{font-size:44px;opacity:.4;margin-bottom:14px;display:block;}
+.empty-state h3{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--navy);margin-bottom:6px;}
+.empty-state p{font-size:11px;color:var(--text-muted);line-height:1.5;}
+
+/* ── SETTINGS ── */
+.set-card{background:var(--white);border-radius:13px;overflow:hidden;box-shadow:0 2px 12px rgba(10,22,40,.07);border:1px solid rgba(10,22,40,.06);margin-bottom:10px;}
+.set-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid rgba(10,22,40,.05);}
+.set-row:last-child{border-bottom:none;}
+.set-row .si{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.set-row .st{flex:1;} .set-row .st strong{font-size:12px;color:var(--navy);display:block;} .set-row .st em{font-size:10px;color:var(--text-muted);font-style:normal;}
+.toggle{width:42px;height:24px;background:#ccc;border-radius:12px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;}
+.toggle.on{background:var(--gold);}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.toggle.on::after{transform:translateX(18px);}
+.set-ver{text-align:center;padding:18px 0 0;font-size:10px;color:var(--text-muted);}
+.reset-link{color:var(--red);font-size:11px;font-weight:600;cursor:pointer;border:none;background:none;font-family:inherit;}
+.reset-link:active{opacity:.7;}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{position:fixed;bottom:0;left:1%;right:1%;background:var(--navy2);border-radius:18px 18px 0 0;display:flex;padding:10px 0 14px;box-shadow:0 -4px 20px rgba(0,0,0,.25);z-index:100;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;padding:4px 0;position:relative;}
+.nav-btn .ni{font-size:18px;color:rgba(255,255,255,.35);transition:color .2s;}
+.nav-btn .nl{font-size:8px;color:rgba(255,255,255,.35);font-weight:500;letter-spacing:.3px;transition:color .2s;}
+.nav-btn.active .ni{color:var(--gold);} .nav-btn.active .nl{color:var(--gold);font-weight:600;}
+.nav-badge{position:absolute;top:0;right:calc(50% - 18px);background:var(--red);color:#fff;font-size:7px;font-weight:700;border-radius:7px;padding:1px 5px;display:none;}
+
+@media(max-width:380px){.card-title,.tut-title{font-size:13px}.banner h2,.detail-hero h2{font-size:14px}.stat-val{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ═══════════════ GUIDE PAGE ═══════════════ -->
+<div class="page active" id="pg-guide">
+  <div class="header">
+    <div class="header-top"><div class="flag-badge">🇵🇭</div><div class="header-date">Updated · Feb 2026</div></div>
+    <h1><span>Philippine</span> Commercial<br>Law Guide</h1>
+    <p class="header-sub">Republic Act References · 2026 Edition</p>
+  </div>
+  <div class="search-wrap"><input class="search-box" type="text" placeholder="Search topics…" id="searchInput" oninput="filterCards()"/></div>
+  <div class="pills-wrap">
+    <div class="pill active" onclick="filterByPill('all',this)">All</div>
+    <div class="pill" onclick="filterByPill('corporate',this)">Corporate</div>
+    <div class="pill" onclick="filterByPill('digital',this)">Digital</div>
+    <div class="pill" onclick="filterByPill('investment',this)">Investment</div>
+    <div class="pill" onclick="filterByPill('competition',this)">Competition</div>
+    <div class="pill" onclick="filterByPill('dispute',this)">Dispute</div>
+    <div class="pill" onclick="filterByPill('tax',this)">Tax</div>
+  </div>
+  <div class="main">
+    <div class="banner"><div class="banner-label">2026 Spotlight</div><h2>Internet Transactions Act — Now Fully Enforced</h2><p>RA 11967 took full effect June 2025. All digital merchants &amp; platforms must comply.</p></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-val">14</div><div class="stat-lbl">Key Laws</div></div>
+      <div class="stat"><div class="stat-val">6</div><div class="stat-lbl">Updates</div></div>
+      <div class="stat"><div class="stat-val">₱8.5B</div><div class="stat-lbl">Merger Thr.</div></div>
+    </div>
+
+    <div class="section-label">Corporate &amp; Business Formation</div>
+    <div class="card" data-tags="corporate" onclick="toggleCard(this)">
+      <div class="card-head"><div class="card-icon ic-blue">🏢</div><div class="card-meta"><div class="card-tag">Corporations Act</div><div class="card-title">Revised Corporation Code (RA 11232)</div></div><div class="card-chevron">▾</div></div>
+      <div class="card-body"><div class="card-inner"><p>Governs creation, organisation, and dissolution of corporations. Allows one-person corporations and streamlined SEC registration.</p><div class="highlight">2026: SEC digitised most filings. Annual corporate reports now submitted via the EDGAR system online.</div></div></div>
+    </div>
+    <div class="card" data-tags="corporate investment" onclick="toggleCard(this)">
+      <div class="card-head"><div class="card-icon ic-gold">🌏</div><div class="card-meta"><div class="card-tag">Foreign Investment</div><div class="card-title">Foreign Investments Act (RA 7042)</div></div><div class="card-chevron">▾</div></div>
+      <div class="card-body"><div class="card-inner"><p>Regulates foreign participation in Philippine commerce. The 12th Negative List sets equity restrictions on defence, media, and retail.</p><div class="key-point"><span class="key-dot"></span><span>List A: Constitutional &amp; statutory limits on foreign equity.</span></div><div class="key-point"><span class="key-dot"></span><span>List B: Restricted for security, defence, health &amp; morals.</span></div></div></div>
+    </div>
+
+    <div class="section-label">Digital &amp; E-Commerce</div>
+    <div class="card" data-tags="digital" onclick="toggleCard(this)">
+      <div class="card-head"><div class="card-icon ic-purple">📱</div><div class="card-meta"><div class="card-tag">Fully Enforced 2025</div><div class="card-title">Internet Transactions Act (RA 11967)</div></div><div class="card-chevron">▾</div></div>
+      <div class="card-body"><div class="card-inner"><p>Full enforcement since June 20, 2025. Covers B2C and B2B internet transactions where one party is in the Philippines — including foreign platforms targeting PH consumers.</p><div class="highlight">Merchants must register with DTI's E-Commerce Bureau, display corporate details, and accurately represent goods.</div><div class="key-point"><span class="key-dot"></span><span>E-marketplaces must prohibit unregulated sales of restricted goods.</span></div><div class="key-point"><span class="key-dot"></span><span>Platforms must maintain user lists, reportable on subpoena.</span></div></div></div>
+    </div>
+    <div class="card" data-tags="digital" onclick="toggleCard(this)">
+      <div class="card-head"><div class="card-icon ic-teal">🔐</div><div class="card-meta"><div class="card-tag">Data Privacy</div><div class="card-title">Data Privacy Act (RA 10173)</div></div><div class="card-chevron">▾</div></div>
+      <div class="card-body"><div class="card-inner"><p>Protects individual data rights. Administered by the National Privacy Commission. In 2025–2026 the PH strengthened international data-sharing partnerships for cross-border commerce.</p></div></div>
+    </div>
+
+    <div class="section-label">Competition &amp; Mergers</div>
+    <div class="card" data-tags="competition" onclick="toggleCard(this)">
+      <div class="card-head"><div class="card-icon ic-red">⚖️</div><div class="card-meta"><div class="card-tag">PCC Updated Thresholds</div><div class="card-title">Philippine Competition Act (RA 10659)</div></div><div class="card-chevron">▾</div></div>
+      <div class="card-body"><div class="card-inner"><p>Prohibits anti-competitive behaviour and mergers that substantially lessen competition. The PCC enforces.</p><div class="highlight">March 2025: Merger thresholds raised to ₱8.5 billion (party size) and ₱3.5 billion (transaction size).</div></div></div>
+    </div>
+
+    <div class="section-label">Investment &amp; PPP</div>
+    <div class="card" data-tags="investment" onclick="toggleCard(this)">
+      <div class="card-head"><div class="card-icon ic-green">🏗️</div><div class="card-meta"><div class="card-tag">PPP Code 2023</div><div class="card-title">Public-Private Partnership Code (RA 11966)</div></div><div class="card-chevron">▾</div></div>
+      <div class="card-body"><div class="card-inner"><p>Replaced the old BOT Law. Covers all contractual arrangements between an Implementing Agency and a private partner for infrastructure projects.</p><div class="key-point"><span class="key-dot"></span><span>Clearer risk allocation and responsibility frameworks.</span></div><div class="key-point"><span class="key-dot"></span><span>Expanded scope includes JVs previously outside BOT Law.</span></div></div></div>
+    </div>
+    <div class="card" data-tags="investment" onclick="toggleCard(this)">
+      <div class="card-head"><div class="card-icon ic-gold">📊</div><div class="card-meta"><div class="card-tag">SIPP 2026–2028</div><div class="card-title">Strategic Investments Priority Plan</div></div><div class="card-chevron">▾</div></div>
+      <div class="card-body"><div class="card-inner"><p>The latest SIPP covering 2026–2028 categorises priority sectors.</p><div class="key-point"><span class="key-dot"></span><span><strong>Tier I:</strong> Agriculture, manufacturing, infrastructure, energy, healthcare.</span></div><div class="key-point"><span class="key-dot"></span><span><strong>Tier II:</strong> Reducing import reliance in defence and food security.</span></div></div></div>
+    </div>
+
+    <div class="section-label">Tax &amp; Capital Markets</div>
+    <div class="card" data-tags="tax" onclick="toggleCard(this)">
+      <div class="card-head"><div class="card-icon ic-blue">💰</div><div class="card-meta"><div class="card-tag">Capital Market Reforms</div><div class="card-title">Capital Market Efficiency Promotion Act</div></div><div class="card-chevron">▾</div></div>
+      <div class="card-body"><div class="card-inner"><p>Simplifies tax structure for capital markets. Uniform 20% final withholding tax on interest income and most royalties (10% for books, literary works, music).</p><div class="highlight">Foreign currency deposits and royalties now taxed equitably, closing prior exemptions under the Expanded FCD System.</div></div></div>
+    </div>
+    <div class="card" data-tags="tax" onclick="toggleCard(this)">
+      <div class="card-head"><div class="card-icon ic-red">🌐</div><div class="card-meta"><div class="card-tag">BIR Circular</div><div class="card-title">VAT on Foreign Digital Services</div></div><div class="card-chevron">▾</div></div>
+      <div class="card-body"><div class="card-inner"><p>BIR imposes VAT on foreign-based digital service providers (streaming, SaaS, cloud) supplying to Philippine consumers — aligning with regional digital tax standards.</p></div></div>
+    </div>
+
+    <div class="section-label">Alternative Dispute Resolution</div>
+    <div class="card" data-tags="dispute" onclick="toggleCard(this)">
+      <div class="card-head"><div class="card-icon ic-teal">🤝</div><div class="card-meta"><div class="card-tag">ADR Act</div><div class="card-title">Alternative Dispute Resolution (RA 9285)</div></div><div class="card-chevron">▾</div></div>
+      <div class="card-body"><div class="card-inner"><p>Governs arbitration, mediation, and conciliation. IBP National President is the default appointing authority for ad hoc arbitrations. CIAC handles construction disputes.</p><div class="key-point"><span class="key-dot"></span><span>Growing use of multi-tiered dispute avoidance clauses.</span></div></div></div>
+    </div>
+    <div class="card" data-tags="digital" onclick="toggleCard(this)">
+      <div class="card-head"><div class="card-icon ic-purple">🔗</div><div class="card-meta"><div class="card-tag">Emerging 2026</div><div class="card-title">Cryptocurrency in Retail Commerce</div></div><div class="card-chevron">▾</div></div>
+      <div class="card-body"><div class="card-inner"><p>Legislators actively pursuing legislation for crypto in retail transactions. SEC introduced a regulatory sandbox for innovative financial products.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TUTORIALS LIST PAGE ═══════════════ -->
+<div class="page" id="pg-tut">
+  <div class="header">
+    <div class="header-top"><div class="flag-badge">🇵🇭</div><div class="header-date">Updated · Feb 2026</div></div>
+    <h1><span>Tutorials</span> &amp; How-To<br>Guides</h1>
+    <p class="header-sub">Step-by-step practical walkthroughs</p>
+  </div>
+  <div class="tut-prog-wrap">
+    <div class="tut-prog-label">Overall Progress <span id="progText">0 / 6 completed</span></div>
+    <div class="tut-prog-track"><div class="tut-prog-fill" id="progFill"></div></div>
+  </div>
+  <div class="main" id="tutList"></div>
+</div>
+
+<!-- ═══════════════ TUTORIAL DETAIL PAGE ═══════════════ -->
+<div class="detail-view" id="dv">
+  <div class="detail-back" onclick="backToList()"><span class="arr">←</span><span class="lbl">Back to Tutorials</span></div>
+  <div class="detail-hero">
+    <span class="detail-hero-icon" id="dvIcon">📝</span>
+    <h2 id="dvTitle"></h2>
+    <p id="dvDesc"></p>
+    <div class="detail-hero-meta"><span id="dvTime"></span><span id="dvSteps"></span></div>
+  </div>
+  <div class="detail-dots-wrap"><div class="step-dots" id="dvDots"></div></div>
+  <div class="detail-scroll" id="dvSteps"></div>
+</div>
+
+<!-- ═══════════════ SAVED PAGE ═══════════════ -->
+<div class="page" id="pg-saved">
+  <div class="header">
+    <div class="header-top"><div class="flag-badge">🇵🇭</div><div class="header-date">Updated · Feb 2026</div></div>
+    <h1><span>Saved</span> Topics</h1>
+    <p class="header-sub">Your bookmarked references</p>
+  </div>
+  <div class="main"><div class="empty-state"><span class="ei">📌</span><h3>Nothing saved yet</h3><p>Tap the bookmark icon on any law card in the Guide to save it here for quick access.</p></div></div>
+</div>
+
+<!-- ═══════════════ SETTINGS PAGE ═══════════════ -->
+<div class="page" id="pg-set">
+  <div class="header">
+    <div class="header-top"><div class="flag-badge">🇵🇭</div><div class="header-date">Updated · Feb 2026</div></div>
+    <h1><span>Settings</span></h1>
+    <p class="header-sub">App preferences</p>
+  </div>
+  <div class="main">
+    <div class="section-label">Preferences</div>
+    <div class="set-card">
+      <div class="set-row"><div class="si" style="background:rgba(10,22,40,.08)">🌙</div><div class="st"><strong>Dark Mode</strong><em>Switch app theme</em></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="set-row"><div class="si ic-gold">🔔</div><div class="st"><strong>Law Update Alerts</strong><em>Notify on new amendments</em></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="set-row"><div class="si ic-blue">📥</div><div class="st"><strong>Offline Mode</strong><em>Download guides for offline use</em></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+    <div class="section-label">Account</div>
+    <div class="set-card">
+      <div class="set-row"><div class="si ic-green">👤</div><div class="st"><strong>Profile</strong><em>Manage your account</em></div><span style="color:var(--text-muted);font-size:15px">›</span></div>
+      <div class="set-row"><div class="si ic-purple">🔒</div><div class="st"><strong>Privacy &amp; Security</strong><em>Data and permissions</em></div><span style="color:var(--text-muted);font-size:15px">›</span></div>
+      <div class="set-row"><div class="si ic-red">📜</div><div class="st"><strong>Terms of Service</strong><em>Legal disclaimer</em></div><span style="color:var(--text-muted);font-size:15px">›</span></div>
+    </div>
+    <div class="section-label">Tutorial Progress</div>
+    <div class="set-card">
+      <div class="set-row"><div class="si ic-red">🗑️</div><div class="st"><strong>Reset Tutorial Progress</strong><em>Clear all completed tutorials</em></div><button class="reset-link" onclick="resetProgress()">Reset</button></div>
+    </div>
+    <div class="set-ver">PH Commercial Law Guide v2.1 · Feb 2026</div>
+  </div>
+</div>
+
+<!-- ═══════════════ BOTTOM NAV ═══════════════ -->
+<div class="bottom-nav">
+  <button class="nav-btn active" data-nav="guide" onclick="navTo('guide',this)"><span class="ni">📚</span><span class="nl">Guide</span></button>
+  <button class="nav-btn" data-nav="tut" onclick="navTo('tut',this)"><span class="ni">🎓</span><span class="nl">Tutorials</span><span class="nav-badge" id="tutBadge">6</span></button>
+  <button class="nav-btn" data-nav="saved" onclick="navTo('saved',this)"><span class="ni">📌</span><span class="nl">Saved</span></button>
+  <button class="nav-btn" data-nav="set" onclick="navTo('set',this)"><span class="ni">⚙️</span><span class="nl">Settings</span></button>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+const TUTS = [
+  {
+    id:0, icon:'🏢', cat:'Business Setup', color:'ic-blue',
+    title:'Register a One-Person Corporation (OPC)',
+    time:'12 min',
+    desc:'How to register your OPC with the SEC under the Revised Corporation Code — from Articles of Incorporation to Certificate of Registration.',
+    steps:[
+      {title:'Prepare Your Articles of Incorporation', sub:'Draft required documents',
+       body:'Under RA 11232, an OPC needs a single stockholder who is also the sole director. Prepare the Articles of Incorporation using the SEC template form. Include your full legal name, registered address, authorised capital stock, and purpose of the corporation.',
+       tip:'Use the SEC EDGAR portal to download the latest template — it updates quarterly.'},
+      {title:'Submit to SEC EDGAR Online', sub:'File electronically',
+       body:'Go to the SEC EDGAR system (edgar.sec.gov.ph). Create an account, upload your Articles of Incorporation as a PDF, and fill in the corporate information form. Pay the filing fee — currently ₱2,000 for an OPC with authorised capital under ₱1M.',
+       tip:'Make sure your PDF is under 5MB. Scanned documents should be at least 300 DPI.'},
+      {title:'Obtain the Certificate of Registration', sub:'Receive your COR',
+       body:'Once approved, the SEC issues a Certificate of Registration (COR) — this is your official proof that the corporation exists. Processing time is typically 3–5 business days for online filings. You will receive an e-copy first.',
+       warn:'The COR must be kept on file at your registered office. Failure to do so is a violation under the Revised Corporation Code.'},
+      {title:'Register with BIR and DTI', sub:'Complete mandatory registrations',
+       body:'After obtaining your COR, register with the Bureau of Internal Revenue (BIR) to get your TIN, and with the DTI if you plan to use a business name. Also register with your local government unit (LGU) for a business permit.',
+       tip:'BIR registration requires your COR, BIR Form 1901, and valid IDs. Some LGUs now accept online business permit applications.'}
+    ]
+  },
+  {
+    id:1, icon:'📱', cat:'Digital Commerce', color:'ic-purple',
+    title:'Comply with the Internet Transactions Act',
+    time:'10 min',
+    desc:'What online sellers and platforms must do to stay compliant under RA 11967 — from DTI registration to consumer disclosures.',
+    steps:[
+      {title:'Register with DTI E-Commerce Bureau', sub:'Mandatory for all online merchants',
+       body:'Under the Internet Transactions Act, every online merchant selling to Philippine consumers must register with the DTI\'s E-Commerce Bureau. This applies to individuals, sole proprietors, corporations, and even foreign platforms targeting PH buyers.',
+       tip:'Registration is free and done online via the DTI portal. Keep a copy of your certificate.'},
+      {title:'Display Mandatory Business Information', sub:'Transparency requirements',
+       body:'Your online storefront must clearly display: legal name of your business, registered address, contact details, and your DTI registration number. This must be visible on every page — not buried in fine print.',
+       warn:'Failure to display this info is a violation. The DTI can issue fines or a cease-and-desist order.'},
+      {title:'Ensure Accurate Product Representation', sub:'Truthful listings required',
+       body:'All goods and services advertised must be accurately described — no misleading images, fake reviews, or hidden charges. If a product has restrictions (e.g., age-gated or regulated), you must flag this at the listing level.',
+       tip:'Screenshot your product pages periodically. If a complaint is filed, you will need evidence of what was advertised.'},
+      {title:'Handle Disputes &amp; Returns Properly', sub:'Consumer protection obligations',
+       body:'Philippine consumers have the right to a refund or replacement for defective goods sold online. If a dispute is raised, you must respond within a reasonable time. Unresolved complaints can be escalated to the DTI for mediation.',
+       tip:'Include a clear return and refund policy on your storefront. This reduces disputes and builds buyer trust.'}
+    ]
+  },
+  {
+    id:2, icon:'⚖️', cat:'Competition', color:'ic-red',
+    title:'File a Merger Notification with PCC',
+    time:'15 min',
+    desc:'When and how to notify the Philippine Competition Commission before closing a merger or acquisition deal.',
+    steps:[
+      {title:'Check If Your Deal Meets the Threshold', sub:'Know when to notify',
+       body:'As of March 2025, you must notify the PCC if: (a) the combined assets or turnover of the parties exceed ₱8.5 billion, OR (b) the transaction value exceeds ₱3.5 billion. If your deal is below both thresholds, no notification is required — but document your analysis.',
+       warn:'Closing a notifiable merger without PCC approval is illegal and can result in fines up to ₱100M.'},
+      {title:'Gather Required Documents', sub:'Prepare the filing package',
+       body:'The PCC requires: signed merger agreement, corporate profiles of all parties, audited financial statements for the past 3 years, market share data for relevant industries, and a description of the transaction rationale.',
+       tip:'Use the PCC\'s free pre-notification consultation. It can save weeks of back-and-forth on incomplete filings.'},
+      {title:'Submit via the PCC Portal', sub:'File your notification',
+       body:'Log into the PCC online portal and submit your notification form along with all attachments. Pay the filing fee — based on transaction value, ranging from ₱100K to ₱500K. The clock starts the day the PCC confirms completeness.',
+       tip:'The PCC has 30 working days for Phase I. If they need more info, the clock pauses until you respond.'},
+      {title:'Wait for Clearance or Further Review', sub:'Understand the timeline',
+       body:'Phase I takes 30 working days. If no competition issues are found, the PCC issues a clearance certificate. If they have concerns, the deal enters Phase II — an additional 90 working days with a deeper investigation. Do not close until clearance is granted.',
+       warn:'Closing during review can result in unwinding of the transaction and heavy penalties.'}
+    ]
+  },
+  {
+    id:3, icon:'🔐', cat:'Data &amp; Privacy', color:'ic-teal',
+    title:'Set Up a Data Privacy Program',
+    time:'8 min',
+    desc:'Practical steps to comply with the Data Privacy Act (RA 10173) when handling personal data in your business.',
+    steps:[
+      {title:'Appoint a Data Protection Officer', sub:'First requirement',
+       body:'If your company processes personal data on a large scale, you must appoint a DPO. The DPO advises on compliance, handles breach response, and acts as the point of contact for the National Privacy Commission (NPC). Even if not required, designating one person for this role is best practice.',
+       tip:'The DPO does not need to be a lawyer — but should understand data processing, IT security basics, and PH privacy law.'},
+      {title:'Register with the NPC', sub:'Mandatory registration',
+       body:'All organisations that collect personal data must register with the National Privacy Commission online. Include details of the types of personal data you collect, your processing purposes, and your security measures.',
+       warn:'Unregistered organisations processing personal data can face administrative fines.'},
+      {title:'Create a Privacy Notice', sub:'Inform your data subjects',
+       body:'Every time you collect personal data — on a website, app, or form — you must inform the individual what you\'re collecting, why, how long you\'ll keep it, and who you\'ll share it with. This Privacy Notice must be written in plain language.',
+       tip:'Put the privacy notice one click away from any data collection point. Buried fine-print disclaimers don\'t count.'}
+    ]
+  },
+  {
+    id:4, icon:'🏗️', cat:'Infrastructure', color:'ic-green',
+    title:'Navigate a PPP Contract Setup',
+    time:'14 min',
+    desc:'Key steps for private partners entering a PPP deal under RA 11966 — from bid preparation to contract signing.',
+    steps:[
+      {title:'Monitor PPP Project Postings', sub:'Find opportunities',
+       body:'The PPP Center of the Philippines posts all upcoming projects on the national PPP pipeline. Subscribe to alerts. Projects are categorised by sector: infrastructure, water, energy, health. Study requirements early — pre-qualification can be lengthy.',
+       tip:'Attend the mandatory pre-bid conference. Questions raised here often reveal what the Implementing Agency truly prioritises.'},
+      {title:'Pre-Qualify Your Consortium', sub:'Meet eligibility requirements',
+       body:'To bid, your consortium must meet minimum financial capability, relevant experience, and technical capacity thresholds set in the Invitation to Bid. Prepare audited financial statements, list of completed projects, and your organisational profile.',
+       warn:'Submitting incomplete pre-qualification documents disqualifies you — no exceptions.'},
+      {title:'Submit Technical &amp; Financial Proposals', sub:'The core bidding process',
+       body:'PPP bids are typically opened in two envelopes: Technical (compliance with specs) and Financial (your offer price or revenue share). The Technical Proposal is evaluated first. Only bids passing the technical threshold proceed to financial evaluation.',
+       tip:'Engage experienced PPP lawyers and financial advisors early. The financial structuring of a PPP deal is complex.'},
+      {title:'Negotiate and Sign the PPP Contract', sub:'Final steps',
+       body:'Once your consortium wins, a negotiation period follows for finalising terms — risk allocation, performance guarantees, and timelines. The contract is signed between the Implementing Agency and your consortium, followed by a Notice to Proceed.',
+       tip:'Pay close attention to the risk allocation matrix. Under RA 11966, clearer risk distribution is a key improvement over the old BOT Law.'}
+    ]
+  },
+  {
+    id:5, icon:'💰', cat:'Tax', color:'ic-blue',
+    title:'Register VAT for Digital Services',
+    time:'7 min',
+    desc:'How foreign and local digital service providers can register for and collect VAT under the new BIR rules.',
+    steps:[
+      {title:'Determine If You Are a Digital Service Provider', sub:'Know if you qualify',
+       body:'If you supply digital services to Philippine consumers — streaming, SaaS, cloud computing, online games, e-books, or app downloads — you are a Digital Service Provider (DSP) under the BIR circular. This applies whether you are based in the Philippines or abroad.',
+       tip:'Residency doesn\'t matter — what matters is where the consumer is located. If your user is in the PH, the rule applies.'},
+      {title:'Register with the BIR as a DSP', sub:'File your registration',
+       body:'Foreign DSPs must register with the BIR using the designated online portal for foreign taxpayers. You will be issued a Philippine TIN. Local DSPs should ensure their existing BIR registration includes the digital services category.',
+       warn:'Operating as an unregistered DSP while collecting payments from PH consumers without remitting VAT is a tax violation.'},
+      {title:'Collect and Remit the 12% VAT', sub:'Ongoing obligations',
+       body:'Once registered, you must collect 12% VAT on all digital service transactions with Philippine consumers. VAT must be remitted to the BIR monthly using the prescribed form. Keep records of all transactions for at least 3 years.',
+       tip:'Most payment platforms have built-in tax tools. Configure them for 12% PH VAT on PH-geolocated transactions.'}
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let doneSteps  = {};  // { tutId: Set(stepIndex) }
+let doneTuts   = new Set();
+let curTut     = null;
+
+// ═══════════════════════════════════════════════
+// RENDER TUTORIAL LIST
+// ═══════════════════════════════════════════════
+function renderList(){
+  const el = document.getElementById('tutList');
+  el.innerHTML = '';
+  let prevCat = '';
+  TUTS.forEach(t => {
+    if(t.cat !== prevCat){
+      prevCat = t.cat;
+      const lbl = document.createElement('div');
+      lbl.className = 'section-label';
+      lbl.innerHTML = t.cat;
+      el.appendChild(lbl);
+    }
+    const done = doneTuts.has(t.id);
+    const ds   = doneSteps[t.id] ? doneSteps[t.id].size : 0;
+    const pct  = Math.round((ds / t.steps.length) * 100);
+
+    const c = document.createElement('div');
+    c.className = 'tut-card' + (done ? ' completed' : '');
+    c.onclick = () => openDetail(t.id);
+    c.innerHTML =
+      `<div class="tut-row">
+        <div class="tut-badge ${t.color}">${t.icon}<div class="chk">✓</div></div>
+        <div class="tut-info">
+          <div class="tut-cat">${t.cat}</div>
+          <div class="tut-title">${t.title}</div>
+          <div class="tut-meta">
+            <i>⏱ ${t.time}</i>
+            <i>📋 ${t.steps.length} steps</i>
+            ${!done && ds > 0 ? `<i class="progress-frag">${ds}/${t.steps.length} done</i>` : ''}
+          </div>
+        </div>
+        <div class="tut-arrow">›</div>
+      </div>
+      <div class="tut-mini-bar"><div class="tut-mini-fill" style="width:${pct}%"></div></div>`;
+    el.appendChild(c);
+  });
+  syncProgress();
+}
+
+// ═══════════════════════════════════════════════
+// OPEN DETAIL
+// ═══════════════════════════════════════════════
+function openDetail(id){
+  curTut = id;
+  const t   = TUTS[id];
+  const ds  = doneSteps[id] || new Set();
+  const done= doneTuts.has(id);
+
+  // hide list, show detail
+  document.getElementById('pg-tut').style.display = 'none';
+  document.getElementById('dv').classList.add('active');
+
+  // hero
+  document.getElementById('dvIcon').textContent  = t.icon;
+  document.getElementById('dvTitle').textContent = t.title;
+  document.getElementById('dvDesc').textContent  = t.desc;
+  document.getElementById('dvTime').textContent  = '⏱ ' + t.time;
+  document.getElementById('dvSteps').textContent = '📋 ' + t.steps.length + ' steps';
+
+  // dots
+  const dotsEl = document.getElementById('dvDots');
+  dotsEl.innerHTML = '';
+  t.steps.forEach((_,i) => {
+    const d = document.createElement('div');
+    d.className = 'step-dot' + (ds.has(i) ? ' done' : '');
+    dotsEl.appendChild(d);
+  });
+
+  // steps
+  const list = document.getElementById('dvSteps');
+  list.innerHTML = '';
+
+  t.steps.forEach((s,i) => {
+    const isDone = ds.has(i);
+    const card = document.createElement('div');
+    card.id = 'sc-'+i;
+    card.className = 'step-card' + (isDone ? ' done-step' : (i===0 && !isDone ? ' active-step' : ''));
+    card.innerHTML =
+      `<div class="step-hd" onclick="toggleStep(${i})">
+        <div class="step-num">${isDone ? '✓' : (i+1)}</div>
+        <div class="step-txt"><strong>${s.title}</strong><em>${s.sub}</em></div>
+        <div class="step-chev">▾</div>
+      </div>
+      <div class="step-body">
+        <div class="step-content">
+          <p>${s.body}</p>
+          ${s.tip  ? `<div class="tip">💡 <strong>Tip:</strong> ${s.tip}</div>` : ''}
+          ${s.warn ? `<div class="warn">⚠️ <strong>Note:</strong> ${s.warn}</div>` : ''}
+        </div>
+        <button class="step-btn" onclick="markStep(${i})">${isDone ? '✓ Completed' : 'Mark as Done'}</button>
+      </div>`;
+    list.appendChild(card);
+  });
+
+  // auto-open first incomplete or last
+  const firstOpen = t.steps.findIndex((_,i) => !ds.has(i));
+  toggleStep(firstOpen >= 0 ? firstOpen : t.steps.length - 1, true);
+
+  // complete button
+  const allDone  = ds.size === t.steps.length;
+  const wrap = document.createElement('div');
+  wrap.className = 'complete-wrap';
+  wrap.innerHTML = `<button class="complete-btn ${(!allDone) ? 'hide' : ''} ${done ? 'done-state' : ''}" id="cBtn" onclick="completeTut()">${done ? '✓ Tutorial Completed!' : 'Mark Tutorial Complete 🎉'}</button>`;
+  list.appendChild(wrap);
+
+  list.scrollTop = 0;
+}
+
+function toggleStep(i, force){
+  const card = document.getElementById('sc-'+i);
+  if(!card) return;
+  force ? card.classList.add('open') : card.classList.toggle('open');
+}
+
+function markStep(i){
+  const id  = curTut;
+  const t   = TUTS[id];
+  if(!doneSteps[id]) doneSteps[id] = new Set();
+  const wasDone = doneSteps[id].has(i);
+
+  if(!wasDone){
+    doneSteps[id].add(i);
+  } else {
+    doneSteps[id].delete(i);
+    doneTuts.delete(id); // un-complete tut if step undone
+  }
+
+  // update card
+  const isDone = doneSteps[id].has(i);
+  const card   = document.getElementById('sc-'+i);
+  card.className = 'step-card open' + (isDone ? ' done-step' : '');
+  card.querySelector('.step-num').textContent = isDone ? '✓' : (i+1);
+  card.querySelector('.step-btn').textContent = isDone ? '✓ Completed' : 'Mark as Done';
+
+  // update dot
+  const dots = document.querySelectorAll('#dvDots .step-dot');
+  if(dots[i]) dots[i].className = 'step-dot' + (isDone ? ' done' : '');
+
+  // auto-open next
+  if(isDone && i < t.steps.length - 1) toggleStep(i+1, true);
+
+  // complete button logic
+  const allDone = doneSteps[id].size === t.steps.length;
+  const btn     = document.getElementById('cBtn');
+  if(!btn) return;
+  if(doneTuts.has(id)){
+    btn.className = 'complete-btn done-state';
+    btn.textContent = '✓ Tutorial Completed!';
+  } else if(allDone){
+    btn.className = 'complete-btn';
+    btn.textContent = 'Mark Tutorial Complete 🎉';
+  } else {
+    btn.className = 'complete-btn hide';
+  }
+}
+
+function completeTut(){
+  doneTuts.add(curTut);
+  const btn = document.getElementById('cBtn');
+  btn.className = 'complete-btn done-state';
+  btn.textContent = '✓ Tutorial Completed!';
+  syncProgress();
+}
+
+function backToList(){
+  document.getElementById('dv').classList.remove('active');
+  document.getElementById('pg-tut').style.display = 'flex';
+  renderList();
+}
+
+// ═══════════════════════════════════════════════
+// PROGRESS
+// ═══════════════════════════════════════════════
+function syncProgress(){
+  const total = TUTS.length;
+  const done  = doneTuts.size;
+  document.getElementById('progText').textContent = done + ' / ' + total + ' completed';
+  document.getElementById('progFill').style.width = ((done/total)*100) + '%';
+  const badge = document.getElementById('tutBadge');
+  const rem   = total - done;
+  badge.style.display = rem > 0 ? 'block' : 'none';
+  badge.textContent   = rem;
+}
+
+function resetProgress(){
+  doneSteps = {};
+  doneTuts.clear();
+  renderList();
+  if(document.getElementById('dv').classList.contains('active')) backToList();
+}
+
+// ═══════════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════════
+function navTo(name, btn){
+  document.getElementById('dv').classList.remove('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('pg-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if(name === 'tut') renderList();
+}
+
+// ═══════════════════════════════════════════════
+// GUIDE PAGE
+// ═══════════════════════════════════════════════
+function toggleCard(c){ c.classList.toggle('open'); }
+function filterCards(){
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  document.querySelectorAll('.card').forEach(c => {
+    c.style.display = (!q || c.textContent.toLowerCase().includes(q)) ? '' : 'none';
+  });
+}
+function filterByPill(tag, el){
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.card').forEach(c => {
+    const tags = c.dataset.tags || '';
+    c.style.display = (tag==='all' || tags.includes(tag)) ? '' : 'none';
+  });
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+renderList();
+</script>
+</body>
+</html>
